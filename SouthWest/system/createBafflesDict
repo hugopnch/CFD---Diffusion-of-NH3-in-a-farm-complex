@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      createBafflesDict;
+}
+
+// Convertit les faceZones internes en double-parois physiques
+internalFacesOnly true;
+//select          faceZones;
+
+baffles
+{
+    // --- Tôles chapeau ---
+    baff_hat
+    {
+        //type searchableSurface;
+        type surface;
+        surface triSurfaceMesh;
+        file "internal_hat_baffles.stl";
+        //{
+        //    type    triSurfaceMesh;
+        //    file    "internal_hat_baffles.stl";
+        //}
+       
+        patches
+        {
+            master
+            {
+                name baff_hat_master;
+                type wall;
+            }
+            slave
+            {
+                name baff_hat_slave;
+                type wall;
+            }
+        }
+        
+    }
+    
+}

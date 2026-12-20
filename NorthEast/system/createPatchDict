@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      createPatchDict;
+}
+
+pointSync false;
+
+patches
+(   // Creation of the new patch ground_NH3 that will be added to boundary file
+    {
+        name        ground_NH3;
+        patchInfo            // ← le sous-bloc qui manque
+        {
+            type    wall;   // ou wall si tu veux un patch de type mur
+        }
+        
+        constructFrom set;
+        set        nh3PatchFaces;
+    }
+);

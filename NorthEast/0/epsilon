@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      epsilon;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -3 0 0 0 0];
+
+internalField   uniform 2.75e-3;
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+    
+    "(top|east)"
+    {   
+        type            codedFixedValue;
+        value           uniform 1.28e-3;
+        name            epsProfile;
+        
+        code
+        #{
+         const scalar ustar = 0.173;
+         const scalar kappa  = 0.4;
+         const scalar z0    = 0.1;
+         const vectorField& cf = patch().Cf();
+         scalarField& field = *this;
+
+         forAll(cf, i)
+         {
+            const scalar z = cf[i].z() + z0;
+            field[i] = pow(ustar, 3.0)/(kappa*z);
+        }
+        
+    #};
+    }
+    
+    "(north|south)"
+    {
+        type            symmetry;
+    }
+   
+    west
+    {   
+        type            inletOutlet;
+        inletValue      uniform 1.28e-3;
+        value           uniform 1.28e-3;
+    }
+
+    "(ground|int_walls_roof|stalla|complex_.*|baff_.*|ground_NH3)"
+    {
+        type           epsilonWallFunction;
+        value          uniform 1.28e-3;
+    }
+   
+}
+
+
+// ************************************************************************* //

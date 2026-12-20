@@ -1,0 +1,176 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile 
+{ 
+    format ascii;
+    class dictionary;
+    location "system"; 
+    object snappyHexMeshDict; 
+}
+
+
+castellatedMesh true;
+snap            true;
+addLayers       true;
+mergeTolerance  1e-6;
+
+geometry
+{
+     complex_1
+    {
+        type triSurfaceMesh;
+        file "complex_1.stl";
+    }
+    complex_2
+    {
+        type triSurfaceMesh;
+        file "complex_2.stl";
+    }
+    complex_3
+    {
+        type triSurfaceMesh;
+        file "complex_3.stl";
+    }
+    complex_4
+    {
+        type triSurfaceMesh;
+        file "complex_4.stl";
+    }
+    complex_5
+    {
+        type triSurfaceMesh;
+        file "complex_5.stl";
+    }
+    stalla
+    {
+        type triSurfaceMesh;
+        file "stalla_rooms_under.stl";
+    }
+    int_walls_roof
+    {
+        type triSurfaceMesh;
+        file "internal_walls_roof_0.4.stl";
+    }
+    baff_hat
+    {
+        type triSurfaceMesh;
+        file "internal_hat_baffles.stl";
+    }
+
+   
+    // --- boîtes de raffinement (à ajuster à vos vraies zones) ---
+    boxFerme   { type searchableBox; min (-5 -5 0);  max (62 26.3 9); }
+    boxCeinture{ type searchableBox; min (-65 -85 0); max (90 50 12 ); }
+}
+
+castellatedMeshControls
+{
+    maxLocalCells       2000000; //1200000; 
+    maxGlobalCells      8000000; //2200000;
+    minRefinementCells  0;
+    maxLoadUnbalance    0.10;
+    nCellsBetweenLevels 2;
+
+    features ();
+
+    refinementSurfaces
+    {
+        complex_1 { level (2 3); patchInfo { type wall; } }
+        complex_2 { level (2 3); patchInfo { type wall; } }
+        complex_3 { level (2 3); patchInfo { type wall; } }
+        complex_4 { level (2 3); patchInfo { type wall; } }
+        complex_5 { level (2 3); patchInfo { type wall; } }
+        stalla    { level (4 5); patchInfo { type wall; } }
+        int_walls_roof { level (4 5); patchInfo { type wall; } }
+    }
+
+    resolveFeatureAngle 30;
+
+    refinementRegions
+    {
+        // LE BAFFLE : jamais dans refinementSurfaces, mais raffiné en zone :
+        // baff_hat    { mode distance; levels ((0.5 5)); }
+        // boîtes emboîtées (le max gagne aux chevauchements) :
+        boxFerme    { mode inside; level 4; }
+        boxCeinture { mode inside; level 2; }
+    }
+
+    // UN POINT DANS LE FLUIDE, loin de tout solide :
+    locationInMesh (-130 -140 10);
+    allowFreeStandingZoneFaces true;
+}
+
+snapControls
+{
+    nSmoothPatch       3;
+    tolerance          2.0;
+    nSolveIter         50;
+    nRelaxIter         5;
+    nFeatureSnapIter   10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+}
+
+addLayersControls
+{
+    relativeSizes false;
+
+    layers
+    {
+       
+        stalla        { nSurfaceLayers 4; }
+        int_walls_roof        { nSurfaceLayers 4; }
+
+    }
+
+    expansionRatio      1.4;
+    firstLayerThickness 0.05;
+    minThickness        0.01;
+
+    nGrow               0;
+    featureAngle        70;
+    nRelaxIter          5;
+    nSmoothSurfaceNormals 3;
+    nSmoothNormals      5;
+    nSmoothThickness    10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedialAxisAngle  90;
+    nBufferCellsNoExtrude 0;
+    nLayerIter          50;
+    nRelaxedIter        20;
+}
+
+
+
+
+
+
+
+meshQualityControls
+{
+    maxNonOrtho         65;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave          60;
+    minVol              1e-13;
+    minTetQuality       1e-15;
+    minArea             -1;
+    minTwist            0.05;
+    minDeterminant      1e-6;
+    minFaceWeight       0.05;
+    minVolRatio         0.02;
+    minTriangleTwist    -1;
+    nSmoothScale        4;
+    errorReduction      0.75;
+    relaxed
+    {
+        maxNonOrtho         70;
+        maxInternalSkewness 5;
+    }
+}

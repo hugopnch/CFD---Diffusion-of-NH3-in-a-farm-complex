@@ -1,0 +1,109 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers // How to inverse matrices, physical caracteristics that are transported by the flow
+{   
+    p
+    {
+        solver          GAMG;
+        tolerance       1e-06;
+        relTol          0.1;
+        smoother        GaussSeidel;
+    }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        GaussSeidel;
+        tolerance       1e-6;
+        relTol          0.1;
+    }
+
+  
+    k
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-6;
+        relTol          0.1;
+    }
+
+    epsilon
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-6;
+        relTol          0.1;
+    }
+
+
+    NH3
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-6;
+        relTol          0.01;
+    }
+
+
+    pFinal      { $p; relTol 0; }        // dernier correcteur : tolérance stricte
+    UFinal          { $U;      relTol 0; }
+    kFinal          { $k;      relTol 0; }
+    epsilonFinal    { $epsilon; relTol 0;}
+    NH3Final        { $NH3;    relTol 0; }
+
+    
+}
+
+PIMPLE
+{
+    nOuterCorrectors          1;      // 1 d'abord ; 2-3 si les résidus internes oscillent
+    nCorrectors               2;      // corrections PISO pression-vitesse par pas de temps
+    nNonOrthogonalCorrectors  2;  
+
+    residualControl
+    {
+        p          1e-5;
+        U          1e-5;
+        k          1e-5;
+        epsilon    1e-5;
+        NH3        1e-5;
+
+    }
+}
+
+relaxationFactors
+{   
+
+    // On the stored value at the end : high impact
+    fields
+    {
+        p               1; // 0.3
+    }
+
+    // On the matrice before inversion : medium/low impact
+    equations
+    {
+        U                   1; // 0.6
+        epsilon             1; // 0.6
+        k                   1; // 0.6
+        NH3                 1; // 0.6
+
+    }
+}
+
+
+// ************************************************************************* //

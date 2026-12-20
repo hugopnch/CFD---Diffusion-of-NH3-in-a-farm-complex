@@ -1,0 +1,104 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 13-65eda17ad4ca
+Exec   : checkMesh
+Date   : Dec 02 2026
+Time   : 12:09:33
+Host   : "OrdiHugo"
+PID    : 2309
+I/O    : uncollated
+Case   : /mnt/c/Users/titou/Desktop/UNICT/3-CFD/3_Calcul/transient/mix_mesh_1_2/fl0.05_st4_int4_grow1.4_ncbl2
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Time = 0s
+
+Mesh stats
+    points:           2845391
+    faces:            7954990
+    internal faces:   7667928
+    cells:            2556278
+    faces per cell:   6.11159
+    boundary patches: 13
+    point zones:      0
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     2412648
+    prisms:        20959
+    wedges:        0
+    pyramids:      0
+    tet wedges:    101
+    tetrahedra:    0
+    polyhedra:     122570
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   426
+            5   694
+            6   14247
+            7   19340
+            8   994
+            9   78740
+           10   43
+           11   16
+           12   7544
+           13   1
+           14   3
+           15   467
+           17   1
+           18   54
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points                  Surface topology
+                   north      375      456  ok (non-closed singly connected)
+                   south      375      456  ok (non-closed singly connected)
+                    east      375      456  ok (non-closed singly connected)
+                    west      375      456  ok (non-closed singly connected)
+                     top     5796     5989  ok (non-closed singly connected)
+                  ground    43933    46540  ok (non-closed singly connected)
+               complex_1     8001     8476  ok (non-closed singly connected)
+               complex_2     6270     6715  ok (non-closed singly connected)
+               complex_3      505      573  ok (non-closed singly connected)
+               complex_4     1779     1952  ok (non-closed singly connected)
+               complex_5     6338     6855  ok (non-closed singly connected)
+                  stalla    41802    43905  ok (non-closed singly connected)
+          int_walls_roof   171138   171737  ok (non-closed singly connected)
+
+Checking geometry...
+    Overall domain bounding box (-140 -160 -0.00141525) (160 140 20)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Max cell openness = 4.07957e-16 OK.
+    Max aspect ratio = 14.5628 OK.
+    Minimum face area = 0.000284628. Maximum face area = 16.5285.  Face area magnitudes OK.
+    Min volume = 6.90109e-05. Max volume = 66.1291.  Total volume = 1.77396e+06.  Cell volumes OK.
+    Mesh non-orthogonality Max: 69.7992 average: 8.26263
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 2.11364 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+End

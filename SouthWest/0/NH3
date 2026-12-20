@@ -1,0 +1,60 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      NH3;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{   
+     "(north|south)"
+    {
+        type            symmetry;
+        
+    }
+
+    west
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+
+    "(top|east)"
+    {
+        type            inletOutlet;
+        inletValue      uniform  0; // En cas de back flow
+        value           uniform  0; // Initialisation
+    }
+
+
+     "(ground|int_walls_roof|stalla|complex_.*|baff_.*)"
+    {
+        type            zeroGradient;
+        value           uniform 0;
+    }
+
+    ground_NH3
+    {
+        type            fixedValue;
+        value           uniform 1.0;
+    }
+
+}
+
+
+
+
+// ************************************************************************* //

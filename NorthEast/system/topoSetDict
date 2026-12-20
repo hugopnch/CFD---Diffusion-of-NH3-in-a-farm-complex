@@ -1,0 +1,38 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+
+actions
+(
+    // 1. Sélectionner toutes les faces dont le CENTRE est dans la boîte
+    {
+    name    nh3PatchFaces;
+    type    faceSet;
+    action  new;
+    source  boxToFace;
+    box     (4 12.039685 0.94) (53.85 20 0.96);
+    }   
+
+
+    // 2. NE GARDER que celles qui appartiennent déjà au patch walls
+    {
+        name    nh3PatchFaces;      // même nom = on MODIFIE le set existant
+        type    faceSet;
+        action  subset;             // on réduit, on ne crée pas
+        source  patchToFace;        // source = "les faces du patch..."
+        patch   stalla;              // nom du patch qu'on utilise pour faire l'intersection avec NH3PatchFAces
+    }
+
+
+);

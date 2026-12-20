@@ -1,0 +1,342 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+
+
+solver          incompressibleFluid;
+
+startFrom       latestTime;// latestTime; startTime;
+startTime       0;
+stopAt          endTime;
+endTime         500;
+
+deltaT          0.02;          // Petit pas de temps initial de sécurité
+
+writeControl    adjustableRunTime;//timeStep;
+writeInterval   1;
+purgeWrite      3;
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+// --- LA MAGIE OPÈRE ICI ---
+adjustTimeStep  yes;
+maxCo           1;            // Nombre de Courant max par maille (garder < 1 pour la stabilité)
+maxDeltaT       1;
+
+
+functions
+{   
+    NH3transport
+        {
+            type            scalarTransport;
+            libs            ("libsolverFunctionObjects.so");
+            field           NH3;
+
+            diffusivity     viscosity; // D = alphal*nu + alphat*nut ; avec alpha = 1/Sc = D/nu
+            alphal          1.51;  
+            alphat          1.43;
+
+            resetOnStartUp  false;
+            writeControl    writeTime;
+        }
+
+    residuals
+    {
+        type            residuals;
+        libs            ("libutilityFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   25;
+        fields          (p U epsilon k NH3);
+    }
+
+       // 1. Des COUPES du panache, régulièrement — l'outil visuel de l'évolution
+    coupe_panache
+    {
+        type            surfaces;
+        libs            ("libsampling.so");
+        interpolationScheme cell;
+        writeControl    adjustableRunTime;
+        writeInterval   2;                    // une coupe NH3 toutes les 2 s : 300 fichiers de qq Mo
+        surfaceFormat   vtk;
+        fields          ( NH3 U );
+        // version simple : une slice horizontale ou verticale qui traverse la source
+        surfaces
+        {
+            z_1                    // une coupe selon un plan
+            {
+                type            cuttingPlane;
+                planeType       pointAndNormal;      // 
+                point   (0 0 1);    // à adapter à votre géométrie
+                normal (0 0 1);
+            }
+
+            z_2                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 0 2);    // à adapter à votre géométrie
+                normal (0 0 1);
+            }
+
+            z_3                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 0 3);    // à adapter à votre géométrie
+                normal (0 0 1);
+            }
+
+            z_5                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 0 5);    // à adapter à votre géométrie
+                normal (0 0 1);
+            }
+            
+            y_6                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 6 0);    // à adapter à votre géométrie
+                normal (0 1 0);
+            }
+            y_12                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 12 0);    // à adapter à votre géométrie
+                normal (0 1 0);
+            }
+            y_18                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (0 18 0);    // à adapter à votre géométrie
+                normal (0 1 0);
+            }
+
+            x_0                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (-0.1 0 0);    // à adapter à votre géométrie
+                normal (1 0 0);
+            }
+
+            x_57                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (57.1 0 0);    // à adapter à votre géométrie
+                normal (1 0 0);
+            }
+
+            x_30                     // une coupe selon un plan
+            {
+                type        cuttingPlane;
+                planeType       pointAndNormal;
+                point   (30 0 0);    // à adapter à votre géométrie
+                normal (1 0 0);
+            }
+
+            isosurface_NH3
+            {
+            type            isoSurface;
+            libs            ("libsampling.so");
+            writeControl    adjustableRunTime;
+            writeInterval   2;
+            surfaceFormat   vtk;
+            isoField        NH3;
+            isoValue        1e-5;        // seuil en fraction massique
+            }
+        
+        }
+
+    }
+
+    profils_lignes_raw
+    {
+        type            sets;
+        libs            ("libsampling.so");
+        writeControl    adjustableRunTime;
+        writeInterval   2;
+        interpolationScheme cell;
+        setFormat       raw;              // ou raw/xy pour du texte directement plotable
+        fields          ( NH3 U );
+
+        sets
+        {
+            line_x_z1           
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 1);
+                end         (60 12 1);
+            }
+
+
+            line_x_z2         
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 2);
+                end         (60 12 2);
+            }
+
+
+            line_x_z3           
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 3);
+                end         (60 12 3);
+            }
+
+            line_x_z4           
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 4);
+                end         (60 12 4);
+            }
+
+             line_x_z5           
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 5);
+                end         (60 12 5);
+            }
+			line_x_z6           
+            {
+                type        lineCell;
+                axis        xyz;        
+                start       (0 12 6);
+                end         (60 12 6);
+            }		   
+            line_y_z1
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 1);
+                end         (30 150 1);
+            }
+
+            line_y_z2
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 2);
+                end         (30 150 2);
+            }
+
+            line_y_z3
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 3);
+                end         (30 150 3);
+            }
+
+            line_y_z4
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 4);
+                end         (30 150 4);
+            }
+
+            line_y_z5
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 5);
+                end         (30 150 5);
+            }
+
+            line_y_z6
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 0 6);
+                end         (30 150 6);
+            }
+
+            line_z_x27y12
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (27 12 0);
+                end         (27 12 20);
+            }
+
+            line_z_x30y12
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 12 0);
+                end         (30 12 20);
+            }
+
+            line_z_x33y12
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (33 12 0);
+                end         (33 12 20);
+            }
+
+            line_z_y20
+            {
+                type        lineCell;
+                axis        xyz;
+                start       (30 20 0);
+                end         (30 20 20);
+            }
+        }
+    
+    }
+
+    
+
+    probes_capteurs
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    timeStep;
+        probeLocations  ( (33 12 4) (27 12 4) (33 12 3) (27 12 3) (33 12 2.5) (27 12 2.5) (33 12 2) (27 12 2) );   // vos positions de capteurs
+        fields          ( NH3 U p );
+    }
+
+    moyenne_NH3
+    {
+        type            fieldAverage;
+        libs            ("libfieldFunctionObjects.so");
+        fields          ( NH3 U);
+        timeStart        100;      // moyenne seulement après "oubli" de la CI
+        writeControl    writeTime;
+    }
+
+}
+
+
+// ************************************************************************* //

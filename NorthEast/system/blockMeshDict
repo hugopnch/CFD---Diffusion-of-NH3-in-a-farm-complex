@@ -1,0 +1,39 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile 
+{ 
+    format ascii;
+    class dictionary;
+    location "system"; 
+    object blockMeshDict; 
+}
+
+convertToMeters 1;
+
+vertices
+(
+    (-140 -160 0)  (160 -160 0)  (160 140 0)  (-140 140 0)
+    (-140 -160 20) (160 -160 20) (160 140 20) (-140 140 20)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (75 75 5) simpleGrading (1 1 1)
+    // base ~4 m : 300/75 = 4 ; 20/5 = 4 → cube quasi parfait
+    // 0 ~4 m | 1 ~2 m | 2 ~ 1 m | 3 ~ 0.5 m | 4~ 0.25 m | 5 ~0.125 m | 6~ 0.0625 m
+);
+
+boundary
+(
+    north  { type symmetry; faces ((0 4 7 3)); }
+    south  { type symmetry; faces ((1 2 6 5)); }
+    east { type patch; faces ((2 3 7 6)); }
+    west { type patch; faces ((0 1 5 4)); }
+    top   { type patch; faces ((4 5 6 7)); }
+    ground { type wall;   faces ((0 3 2 1)); } // ground
+);
